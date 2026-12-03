@@ -1,6 +1,10 @@
 class User {
   final String nome;
-  final String email;
+  final String password;
 
-  User({required this.nome, required this.email});
+  const User({required this.nome, required this.password});
+
+  factory User.fromJson(Map<String, dynamic> json) {
+    return User(nome: json['nome'] ?? '', password: json['password'] ?? '');
+  }
 }

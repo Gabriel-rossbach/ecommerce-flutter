@@ -4,6 +4,7 @@ import 'package:flutter_application_1/features/home/controllers/home_controller.
 import 'package:flutter_application_1/features/home/models/products_model.dart';
 import 'package:flutter_application_1/shared/app_colors.dart';
 import 'package:flutter_application_1/shared/app_text_style.dart';
+import 'package:flutter_application_1/shared/Analytics/App_Analytics.dart';
 import 'package:flutter_application_1/shared/widget/app_button_products.dart';
 import 'package:flutter_application_1/shared/widget/app_elevated_button.dart';
 import 'package:provider/provider.dart';
@@ -15,15 +16,23 @@ class ProductCard extends StatelessWidget {
 
   final Product product;
 
-  final HomeController controller = HomeController();
-
   @override
   Widget build(BuildContext context) {
     return Consumer<CartController>(
       builder: (context, controller, child) {
         return GestureDetector(
           onTap: () async {
-            print('clicou no produto ${product.name}');
+            // Log view_item event before opening modal
+            await AppAnalytics.instance.logViewItem(
+              itemId: product.name.toLowerCase().replaceAll(' ', '_'),
+              itemName: product.name,
+              itemBrand: product.brand,
+              itemCategory: product.category,
+              price: product.price,
+              currency: 'BRL',
+              itemListName: product.category,
+            );
+
             var result = await showModalBottomSheet(
               context: context,
               showDragHandle: true,
@@ -112,21 +121,18 @@ class ProductBottomSheet extends StatelessWidget {
                     children: [
                       Spacer(),
                       ElevatedButton(
-                        onPressed: () async {
+                        onPressed: () {
                           ProductCart? productCart = controller
                               .getProductCartByProduct(product);
                           if (productCart != null) {
                             if (productCart.quantity == 1) {
-                              bool? deleteProduct = await showDialog<bool>(
+                              showDialog<void>(
                                 context: context,
                                 builder: (BuildContext context) {
                                   return AlertDialog(
-                                    title: const Text("gato"),
+                                    title: const Text("Remover item"),
                                     content: const Text(
-                                      'A dialog is a type of modal window that\n'
-                                      'appears in front of app content to\n'
-                                      'provide critical information, or prompt\n'
-                                      'for a decision to be made.',
+                                      'Deseja remover este item do carrinho?',
                                     ),
                                     actions: <Widget>[
                                       TextButton(
@@ -137,7 +143,7 @@ class ProductBottomSheet extends StatelessWidget {
                                         ),
                                         child: const Text('Cancelar'),
                                         onPressed: () {
-                                          Navigator.of(context).pop(false);
+                                          Navigator.of(context).pop();
                                         },
                                       ),
                                       TextButton(
@@ -146,23 +152,20 @@ class ProductBottomSheet extends StatelessWidget {
                                             context,
                                           ).textTheme.labelLarge,
                                         ),
-                                        child: const Text('Confirmar'),
+                                        child: const Text('Remover'),
                                         onPressed: () {
-                                          Navigator.of(context).pop(true);
+                                          controller.removeProduct(product);
+                                          Navigator.of(context).pop();
                                         },
                                       ),
                                     ],
                                   );
                                 },
                               );
-                              if (deleteProduct != null && deleteProduct) {
-                                controller.removeProduct(product);
-                              }
 
                               // controller.removeProduct(product);
-                            } else {
-                              controller.decrement(product);
                             }
+                            controller.decrement(product);
                           }
                         },
                         child: Text("-", style: TextStyle(fontSize: 24)),

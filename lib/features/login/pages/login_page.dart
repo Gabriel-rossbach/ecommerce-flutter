@@ -5,7 +5,7 @@ import 'package:flutter_application_1/features/login/controllers/login_controlle
 import 'package:flutter_application_1/features/signup/pages/signup_page.dart';
 import 'package:flutter_application_1/shared/app_colors.dart';
 import 'package:flutter_application_1/shared/app_text_style.dart';
-import 'package:flutter_application_1/shared/exceptions/auth_exception.dart';
+import 'package:flutter_application_1/shared/Analytics/App_Analytics.dart';
 import 'package:flutter_application_1/shared/widget/app_check_box.dart';
 import 'package:flutter_application_1/shared/widget/app_elevated_button.dart';
 import 'package:flutter_application_1/shared/widget/app_text_field.dart';
@@ -112,24 +112,37 @@ class LoginPage extends StatelessWidget {
                           ],
                         ),
                         Spacer(),
+                        // Exibe erro da API se houver
+                        if (controller.errorMessage != null)
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Colors.red.shade50,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: Colors.red.shade200),
+                            ),
+                            child: Text(
+                              controller.errorMessage!,
+                              style: TextStyle(color: Colors.red.shade700),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
                         AppElevatedButton(
                           buttonText: 'Entrar',
                           isLoading: controller.isLoading,
                           onPressed: () async {
-                            try {
-                              await controller.handleLogin();
-                              if (!context.mounted) return;
+                            AppAnalytics.instance.logButtonClick(
+                              'entrar_login',
+                              screenName: 'login',
+                            );
+                            await controller.handleLogin();
+                            if (!context.mounted) return;
+                            if (controller.errorMessage == null) {
                               Navigator.popAndPushNamed(
                                 context,
                                 HomePage.route,
                               );
-                            } on AuthException catch (e) {
-                              AnimatedSnackBar.material(
-                                e.massage,
-                                type: AnimatedSnackBarType.error,
-                                mobileSnackBarPosition:
-                                    MobileSnackBarPosition.bottom,
-                              ).show(context);
                             }
                           },
                           type: ButtonType.filled,

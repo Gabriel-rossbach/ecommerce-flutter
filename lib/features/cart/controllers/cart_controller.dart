@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/features/home/models/products_model.dart';
+import 'package:flutter_application_1/shared/Analytics/App_Analytics.dart';
 
 class ProductCart extends Product {
   ProductCart({
@@ -12,9 +13,9 @@ class ProductCart extends Product {
     required this.quantity,
   });
 
-  int quantity = 0;
+  int quantity;
 
-  factory ProductCart.fromProduct(Product product) {
+  factory ProductCart.fromProduct(Product product, {int quantity = 1}) {
     return ProductCart(
       brand: product.brand,
       name: product.name,
@@ -22,33 +23,33 @@ class ProductCart extends Product {
       price: product.price,
       category: product.category,
       description: product.description,
-      quantity: 1,
+      quantity: quantity,
     );
   }
+
+  ProductCart copyWith({int? quantity}) {
+    return ProductCart(
+      brand: brand,
+      name: name,
+      imageUrl: imageUrl,
+      price: price,
+      category: category,
+      description: description,
+      quantity: quantity ?? this.quantity,
+    );
+  }
+
+  double get totalPrice => price * quantity;
 }
 
 class CartController extends ChangeNotifier {
   int pageViewIndex = 0;
   List<ProductCart> carrinho = [];
-  int get itemcarrinho {
-    return carrinho.fold<int>(0, (sum, item) => sum + item.quantity);
-  }
 
-  double prece = 0;
-  double precepro(Product product) {
-    ProductCart? productCart = getProductCartByProduct(product);
-    if (productCart != null) {
-      prece = productCart.quantity * productCart.price;
-      notifyListeners();
-      return prece;
-    }
-    notifyListeners();
-    return 0;
-  }
+  int get itemCount => carrinho.fold<int>(0, (sum, item) => sum + item.quantity);
 
-  //TODO caclular total de preços
-  //quantity * price
-  // double get subTotal {}
+  double get subTotal => carrinho.fold<double>(0, (sum, item) => sum + item.totalPrice);
+
   void changePageViewIndex(int index) {
     pageViewIndex = index;
     notifyListeners();
@@ -65,17 +66,12 @@ class CartController extends ChangeNotifier {
         .firstOrNull;
   }
 
-  ProductCart? getProductCartVoid(ProductCart product) {
-    return carrinho
-        .where((element) => element.quantity == 0 && product.quantity == 0)
-        .firstOrNull;
-  }
-
   void increment(Product product) {
     ProductCart? productCart = getProductCartByProduct(product);
     if (productCart != null) {
       productCart.quantity++;
       carrinho[carrinho.indexOf(productCart)] = productCart;
+      _logAddToCart(productCart);
     }
     notifyListeners();
   }
@@ -84,7 +80,11 @@ class CartController extends ChangeNotifier {
     ProductCart? productCart = getProductCartByProduct(product);
     if (productCart != null) {
       productCart.quantity--;
-      carrinho[carrinho.indexOf(productCart)] = productCart;
+      if (productCart.quantity <= 0) {
+        carrinho.remove(productCart);
+      } else {
+        carrinho[carrinho.indexOf(productCart)] = productCart;
+      }
     }
     notifyListeners();
   }
@@ -98,7 +98,33 @@ class CartController extends ChangeNotifier {
   }
 
   void addProduct(Product product) {
-    carrinho.add(ProductCart.fromProduct(product));
+    final existingProduct = getProductCartByProduct(product);
+    if (existingProduct != null) {
+      existingProduct.quantity++;
+      carrinho[carrinho.indexOf(existingProduct)] = existingProduct;
+      _logAddToCart(existingProduct);
+    } else {
+      final productCart = ProductCart.fromProduct(product, quantity: 1);
+      carrinho.add(productCart);
+      _logAddToCart(productCart);
+    }
+    notifyListeners();
+  }
+
+  void _logAddToCart(ProductCart productCart) {
+    AppAnalytics.instance.logAddToCart(
+      itemId: productCart.name.toLowerCase().replaceAll(' ', '_'),
+      itemName: productCart.name,
+      itemBrand: productCart.brand,
+      itemCategory: productCart.category,
+      price: productCart.price,
+      quantity: productCart.quantity,
+      currency: 'BRL',
+    );
+  }
+
+  void clearCart() {
+    carrinho.clear();
     notifyListeners();
   }
 }

@@ -35,7 +35,7 @@ class _HomePageState extends State<HomePage> {
         leading: Consumer<LoginController>(
           builder: (context, loginController, child) {
             return Text(
-              'Olá ${loginController.user!.nome}',
+              'Olá ${loginController.user?.name ?? ''}',
               style: AppTextStyle.title,
             );
           },

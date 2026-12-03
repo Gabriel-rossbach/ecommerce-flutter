@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_application_1/features/home/models/products_model.dart';
+import 'package:flutter_application_1/shared/Analytics/App_Analytics.dart';
 import 'package:flutter_application_1/shared/mocks.dart';
 
 enum ProductsByCategoryViewState { loading, success, error }
@@ -70,12 +71,30 @@ class ProductsByCategoryController extends ChangeNotifier {
     _query = '';
     changeState(ProductsByCategoryViewState.loading);
 
-    await Future.delayed(Duration(seconds: 3));
+    await Future.delayed(const Duration(seconds: 3));
     try {
       _categoryProducts = productsJson
           .map((item) => Product.fromJson(item))
           .where((product) => product.category == category)
           .toList();
+
+      // Log view_item_list event
+      final items = _categoryProducts.map((product) {
+        return ViewItem(
+          itemId: product.name.toLowerCase().replaceAll(' ', '_'),
+          itemName: product.name,
+          itemBrand: product.brand,
+          itemCategory: product.category,
+          price: product.price,
+        );
+      }).toList();
+
+      await AppAnalytics.instance.logViewItemList(
+        itemListName: category,
+        items: items,
+        currency: 'BRL',
+      );
+
       getProductsByBrand();
       changeState(ProductsByCategoryViewState.success);
     } catch (e) {

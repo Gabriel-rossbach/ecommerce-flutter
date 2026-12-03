@@ -23,7 +23,7 @@ class AppCardButton extends StatelessWidget {
                   icon: Icon(Icons.shopping_cart_outlined),
                 ),
                 Visibility(
-                  visible: controller.itemcarrinho > 0,
+                  visible: controller.itemCount > 0,
                   child: Positioned(
                     right: 4,
                     top: 4,
@@ -35,7 +35,7 @@ class AppCardButton extends StatelessWidget {
                       ),
                       constraints: BoxConstraints(minWidth: 16, maxWidth: 16),
                       child: Text(
-                        '${controller.itemcarrinho}',
+                        '${controller.itemCount}',
                         style: TextStyle(color: Colors.white, fontSize: 15),
                         textAlign: TextAlign.center,
                       ),

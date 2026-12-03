@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/shared/Analytics/App_Analytics.dart';
 import 'package:flutter_application_1/shared/app_text_style.dart';
 import 'package:flutter_application_1/shared/widget/app_check_box.dart';
 import 'package:flutter_application_1/shared/widget/app_text_field.dart';
@@ -9,9 +10,8 @@ import 'package:provider/provider.dart';
 
 class SignupPage extends StatelessWidget {
   static String route = '/signup';
-  SignupPage({super.key});
+  const SignupPage({super.key});
 
-  @override
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -47,6 +47,23 @@ class SignupPage extends StatelessWidget {
                             ],
                           ),
 
+                          // Exibe erro da API se houver
+                          if (controller.errorMessage != null)
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.red.shade50,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: Colors.red.shade200),
+                              ),
+                              child: Text(
+                                controller.errorMessage!,
+                                style: TextStyle(color: Colors.red.shade700),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+
                           AppTextField(
                             controller: controller.emailController,
                             hintText: 'email@dominio.com',
@@ -62,8 +79,7 @@ class SignupPage extends StatelessWidget {
                             },
                           ),
                           AppTextField(
-                            controller: controller.senhaComtroller,
-
+                            controller: controller.senhaController,
                             validator: (value) {
                               return controller.validateSenha(value);
                             },
@@ -71,12 +87,10 @@ class SignupPage extends StatelessWidget {
                             obscureText: true,
                           ),
                           AppTextField(
-                            controller: controller.senhacnfrmarComtrller,
-
+                            controller: controller.senhaConfirmarController,
                             validator: (value) {
                               return controller.validateConfirmarSenha(value);
                             },
-
                             hintText: 'confimar senha',
                             obscureText: true,
                           ),
@@ -104,6 +118,10 @@ class SignupPage extends StatelessWidget {
                           Spacer(),
                           GestureDetector(
                             onTap: () {
+                              AppAnalytics.instance.logButtonClick(
+                                'aceitar_termos',
+                                screenName: 'signup',
+                              );
                               print('CLIQUEI NA LINHA');
                             },
                             child: Row(
@@ -134,6 +152,10 @@ class SignupPage extends StatelessWidget {
                             buttonText: 'Continuar',
                             isLoading: controller.isLoading,
                             onPressed: () {
+                              AppAnalytics.instance.logButtonClick(
+                                'continuar_signup',
+                                screenName: 'signup',
+                              );
                               controller.handleSignup();
                             },
                             type: ButtonType.filled,

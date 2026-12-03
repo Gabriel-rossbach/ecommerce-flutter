@@ -1,5 +1,9 @@
 class AuthException implements Exception {
-  final String massage;
+  final String code;
+  final String message;
 
-  AuthException(this.massage);
+  AuthException({required this.code, required this.message});
+
+  @override
+  String toString() => 'AuthException: $code - $message';
 }
